@@ -4,6 +4,7 @@ import { Api } from '../../core/api';
 import { Auth } from '../../core/auth';
 import { Loader } from '../../core/loader';
 import { Announcements } from '../../ui/announcements';
+import { Banner } from '../../ui/banner';
 import { Icon } from '../../ui/icon';
 import { MonthChart } from '../../ui/month-chart';
 import { NairaPipe } from '../../ui/pipes';
@@ -12,20 +13,19 @@ import { Loading } from '../../ui/state';
 
 @Component({
   selector: 'app-farmer-dashboard',
-  imports: [RouterLink, Announcements, Icon, MonthChart, NairaPipe, Stat, Loading],
+  imports: [RouterLink, Announcements, Banner, Icon, MonthChart, NairaPipe, Stat, Loading],
   template: `
     <div class="page">
-      <div class="page-head">
-        <div><h1>Hello, {{ auth.user()?.username }}</h1><p>Your farm's trade at a glance.</p></div>
-        <a class="btn" routerLink="/farmer/products/new"><app-icon name="add" />List a product</a>
-      </div>
+      <app-banner photo="farmer" [title]="'Hello, ' + auth.user()?.username" text="List your harvest and reach buyers across Nigeria.">
+        <a class="btn sun" routerLink="/farmer/products/new"><app-icon name="add" />List a product</a>
+      </app-banner>
       <app-announcements />
       @if (stats.data(); as s) {
         <div class="stats">
-          <app-stat label="New orders" [value]="s.orders.pending" [note]="s.orders.pending ? 'Waiting for your answer' : 'All answered'" [attention]="s.orders.pending > 0" link="/farmer/orders" [query]="{ status: 'pending' }" />
-          <app-stat label="To deliver" [value]="s.orders.inProgress" link="/farmer/orders" [query]="{ status: 'active' }" />
-          <app-stat label="Live products" [value]="s.products!.approved" [note]="productNote(s.products!)" link="/farmer/products" />
-          <app-stat label="Earned so far" [value]="s.orders.value | naira: 'short'" note="From delivered orders" link="/farmer/orders" [query]="{ status: 'delivered' }" />
+          <app-stat icon="receipt" tone="wait" label="New orders" [value]="s.orders.pending" [note]="s.orders.pending ? 'Waiting for your answer' : 'All answered'" [attention]="s.orders.pending > 0" link="/farmer/orders" [query]="{ status: 'pending' }" />
+          <app-stat icon="truck" tone="info" label="To deliver" [value]="s.orders.inProgress" link="/farmer/orders" [query]="{ status: 'active' }" />
+          <app-stat icon="box" label="Live products" [value]="s.products!.approved" [note]="productNote(s.products!)" link="/farmer/products" />
+          <app-stat icon="wallet" tone="bad" label="Earned so far" [value]="s.orders.value | naira: 'short'" note="From delivered orders" link="/farmer/orders" [query]="{ status: 'delivered' }" />
         </div>
         <div class="card"><app-month-chart title="Earnings by month" emptyText="Your earnings show here once a buyer confirms their first delivery." [months]="s.months" /></div>
       } @else { <app-loading [error]="stats.error()" (retry)="stats.load()" /> }

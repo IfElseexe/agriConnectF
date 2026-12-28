@@ -1,25 +1,24 @@
-import { Component, effect, inject, signal, untracked } from '@angular/core';
+import { Component, effect, inject, input, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { Subject, catchError, debounceTime, of, switchMap } from 'rxjs';
 import { Api, ProductSearch, errorMessage } from '../../core/api';
 import { Product } from '../../core/models';
+import { CategoryTiles } from '../../ui/category-tiles';
 import { Icon } from '../../ui/icon';
 import { ProductCard } from '../../ui/product-card';
 import { Empty, Loading } from '../../ui/state';
 
 @Component({
   selector: 'app-market',
-  imports: [FormsModule, Icon, ProductCard, Empty, Loading],
+  imports: [FormsModule, CategoryTiles, Icon, ProductCard, Empty, Loading],
   template: `
     <div class="page">
-      <div class="page-head"><div><h1>Market</h1><p>Everything on sale, straight from the farm.</p></div></div>
+      <div class="page-head"><div><h1>{{ category() || 'Market' }}</h1><p>Everything on sale, straight from the farm.</p></div></div>
+      <app-category-tiles class="strip" [selected]="category() ?? ''" />
       <div class="filters">
         <label class="search"><app-icon name="search" /><input class="input" type="search" placeholder="Search crops or farmers" aria-label="Search" [(ngModel)]="search" /></label>
-        <select class="input" aria-label="Category" [(ngModel)]="category">
-          <option value="">All categories</option>
-          @for (c of options()?.categories; track c) { <option [value]="c">{{ c }}</option> }
-        </select>
         <select class="input" aria-label="State" [(ngModel)]="location">
           <option value="">All states</option>
           @for (s of options()?.states; track s) { <option [value]="s">{{ s }}</option> }
@@ -37,7 +36,7 @@ import { Empty, Loading } from '../../ui/state';
         </div>
         @if (!list.length) {
           @if (filtered()) {
-            <app-empty icon="search" title="No matches" text="Try another word, or clear the filters to see everything."><button class="btn quiet" (click)="clear()">Clear filters</button></app-empty>
+            <app-empty icon="search" title="No matches" text="Try another word or category, or clear the filters to see everything."><button class="btn quiet" (click)="clear()">Clear filters</button></app-empty>
           } @else {
             <app-empty icon="basket" title="Nothing on sale yet" text="New harvests appear here as soon as farmers list them." />
           }
@@ -47,15 +46,18 @@ import { Empty, Loading } from '../../ui/state';
 })
 export class Market {
   private api = inject(Api);
+  private router = inject(Router);
   protected options = toSignal(this.api.options.pipe(catchError(() => of(null))));
   protected products = signal<Product[] | null>(null);
   protected error = signal('');
 
   protected search = signal('');
-  protected category = signal('');
   protected location = signal('');
   protected sort = signal('newest');
   protected filtered = () => !!(this.search().trim() || this.category() || this.location());
+
+  /** From the address, so category links and the back button work. */
+  category = input<string>();
 
   private query$ = new Subject<ProductSearch>();
 
@@ -81,7 +83,7 @@ export class Market {
 
   protected clear(): void {
     this.search.set('');
-    this.category.set('');
+    this.router.navigate([], { queryParams: {} });
     this.location.set('');
   }
 

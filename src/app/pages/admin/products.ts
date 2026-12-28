@@ -7,7 +7,7 @@ import { Product, ProductStatus } from '../../core/models';
 import { Badge } from '../../ui/badge';
 import { Dialogs } from '../../ui/dialogs';
 import { Icon } from '../../ui/icon';
-import { NairaPipe, PhotoPipe } from '../../ui/pipes';
+import { NairaPipe, OnePipe, PhotoPipe } from '../../ui/pipes';
 import { Empty, Loading } from '../../ui/state';
 import { Toasts } from '../../ui/toasts';
 
@@ -21,7 +21,7 @@ const FILTERS: { key: ProductStatus | 'all'; label: string }[] = [
 
 @Component({
   selector: 'app-admin-products',
-  imports: [DatePipe, FormsModule, Badge, Icon, NairaPipe, PhotoPipe, Empty, Loading],
+  imports: [DatePipe, FormsModule, Badge, Icon, NairaPipe, OnePipe, PhotoPipe, Empty, Loading],
   template: `
     <div class="page">
       <div class="page-head"><div><h1>Products</h1><p>Check new listings before buyers see them.</p></div></div>
@@ -36,7 +36,7 @@ const FILTERS: { key: ProductStatus | 'all'; label: string }[] = [
               <img [src]="p.imageId | photo" alt="" loading="lazy" />
               <div class="about">
                 <div class="row"><h2>{{ p.name }}</h2><app-badge [status]="p.status" /></div>
-                <p><strong>{{ p.price | naira }}</strong> per {{ p.unit }}, {{ p.quantity }} {{ p.unit }} in stock</p>
+                <p><strong>{{ p.price | naira }}</strong> per {{ p.unit | one }}, {{ p.quantity }} {{ p.unit }} in stock</p>
                 <p class="muted">{{ p.farmerName }}, {{ p.category }}@if (p.variety) { <span>, {{ p.variety }}</span> }@if (p.location) { <span>, {{ p.location }}</span> }. Listed {{ p.createdAt | date: 'd MMM y' }}.</p>
                 @if (p.description) { <p class="text">{{ p.description }}</p> }
                 @if (p.certifications.length) { <p class="muted">Claims: {{ p.certifications.join(', ') }}</p> }

@@ -7,7 +7,7 @@ import { Product } from '../../core/models';
 import { Badge } from '../../ui/badge';
 import { Dialogs } from '../../ui/dialogs';
 import { Icon } from '../../ui/icon';
-import { NairaPipe, PhotoPipe } from '../../ui/pipes';
+import { NairaPipe, OnePipe, PhotoPipe } from '../../ui/pipes';
 import { Empty, Loading } from '../../ui/state';
 import { Toasts } from '../../ui/toasts';
 
@@ -22,7 +22,7 @@ type Filter = keyof typeof FILTERS;
 
 @Component({
   selector: 'app-my-products',
-  imports: [DatePipe, RouterLink, Badge, Icon, NairaPipe, PhotoPipe, Empty, Loading],
+  imports: [DatePipe, RouterLink, Badge, Icon, NairaPipe, OnePipe, PhotoPipe, Empty, Loading],
   template: `
     <div class="page">
       <div class="page-head">
@@ -40,7 +40,7 @@ type Filter = keyof typeof FILTERS;
                 <div class="photo"><img [src]="p.imageId | photo" alt="" loading="lazy" /><app-badge [status]="p.status === 'approved' && !p.quantity ? 'sold-out' : p.status" /></div>
                 <div class="info">
                   <h3>{{ p.name }}</h3>
-                  <span class="price">{{ p.price | naira }} <small>per {{ p.unit }}</small></span>
+                  <span class="price">{{ p.price | naira }} <small>per {{ p.unit | one }}</small></span>
                   <small class="muted">{{ p.quantity }} {{ p.unit }} left</small>
                   @if (p.harvestStart) { <small class="muted">Harvest from {{ p.harvestStart | date: 'd MMM y' }}</small> }
                   @if (p.status === 'rejected' || p.status === 'flagged') { <small class="error">Not shown to buyers. Edit the details to send it for approval again.</small> }

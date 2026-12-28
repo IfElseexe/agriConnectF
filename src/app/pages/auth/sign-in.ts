@@ -5,17 +5,17 @@ import { Api, errorMessage } from '../../core/api';
 import { Auth } from '../../core/auth';
 import { FieldError } from '../../ui/fields';
 import { Icon } from '../../ui/icon';
-import { Scenery } from '../../ui/scenery';
+import { PhotoSlides } from '../../ui/photo-slides';
 
 @Component({
   selector: 'app-sign-in',
-  imports: [ReactiveFormsModule, RouterLink, FieldError, Icon, Scenery],
+  imports: [ReactiveFormsModule, RouterLink, FieldError, Icon, PhotoSlides],
   template: `
-    <app-scenery />
+    <app-photo-slides />
     <section>
       <form [formGroup]="form" (ngSubmit)="submit()">
         <a class="brand" routerLink="/"><app-icon name="leaf" />AgriConnect</a>
-        <h1>Welcome back</h1>
+        <div><h1>Welcome back</h1><p class="muted">Sign in to buy, sell and chat.</p></div>
         <label class="field"><span>Email</span>
           <input type="email" formControlName="email" autocomplete="email" />
           <app-field-error [control]="form.controls.email" text="Enter your email address" />

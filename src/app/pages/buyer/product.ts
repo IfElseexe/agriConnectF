@@ -7,14 +7,14 @@ import { Loader } from '../../core/loader';
 import { Product } from '../../core/models';
 import { Badge } from '../../ui/badge';
 import { Icon } from '../../ui/icon';
-import { NairaPipe, PhotoPipe } from '../../ui/pipes';
+import { NairaPipe, OnePipe, PhotoPipe } from '../../ui/pipes';
 import { Loading } from '../../ui/state';
 import { Stepper } from '../../ui/stepper';
 import { Toasts } from '../../ui/toasts';
 
 @Component({
   selector: 'app-product',
-  imports: [DatePipe, RouterLink, Badge, Icon, NairaPipe, PhotoPipe, Loading, Stepper],
+  imports: [DatePipe, RouterLink, Badge, Icon, NairaPipe, OnePipe, PhotoPipe, Loading, Stepper],
   template: `
     <div class="page">
       <a class="row" routerLink="/buyer/market"><app-icon name="back" />Back to the market</a>
@@ -23,7 +23,7 @@ import { Toasts } from '../../ui/toasts';
           <img [src]="p.imageId | photo" [alt]="p.name" />
           <div class="stack">
             <div><h1>{{ p.name }}</h1><p class="muted">{{ p.category }}@if (p.variety) { <span>, {{ p.variety }}</span> }</p></div>
-            <p class="price">{{ p.price | naira }} <small>per {{ p.unit }}</small></p>
+            <p class="price">{{ p.price | naira }} <small>per {{ p.unit | one }}</small></p>
             @if (p.description) { <p class="text">{{ p.description }}</p> }
 
             @if (p.quantity) {

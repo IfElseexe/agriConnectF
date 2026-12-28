@@ -1,28 +1,36 @@
 :host { display: block; background: var(--surface); }
-header {
-  position: absolute; z-index: 1; inset: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
-  padding: 1rem max(4vw, 1rem);
-}
-.brand { display: flex; align-items: center; gap: 0.6rem; color: #16251b; font: 700 1.4rem var(--display); text-decoration: none; app-icon { color: #1f6b3a; } }
+.top { background: #0f3a1f; color: #fff; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 1rem max(4vw, 1rem); }
+.brand { display: flex; align-items: center; gap: 0.6rem; color: #fff; font: 700 1.4rem var(--display); text-decoration: none; app-icon { color: var(--sun); } }
 
-/* The picture is a daytime scene in both themes, so its colours are fixed */
-header .btn, .hero .btn { background: #1f6b3a; color: #fff; &:hover { background: #164f2a; } }
-header .plain { background: none; color: #16251b; &:hover { background: rgb(255 255 255 / 45%); } }
-/* A pale edge keeps the green button clear of the green hills */
-.hero .btn { box-shadow: 0 0 0 2px rgb(255 255 255 / 55%); }
-.hero .light { background: #fff; color: #16251b; &:hover { background: #f0f5ea; } }
+@media (max-width: 480px) { header { .brand { font-size: 1.15rem; } .row { gap: 0.4rem; } .btn { min-height: 44px; padding-inline: 0.75rem; font-size: 0.93rem; } } }
 
 .hero {
-  position: relative; display: grid; align-items: start; min-height: min(88vh, 780px); background: #ffd27a;
-  app-scenery { position: absolute; inset: 0; }
-  > div { position: relative; display: grid; gap: 1.1rem; max-width: 640px; padding: 6.5rem max(4vw, 1rem) 2rem; }
-  h1 { color: #16251b; font-size: clamp(2.2rem, 1.4rem + 3.4vw, 3.6rem); line-height: 1.03; text-wrap: balance; }
-  p { color: #2c3b2f; font-size: 1.15rem; max-width: 44ch; }
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; gap: clamp(1.5rem, 4vw, 4rem); padding: 1rem 0 0 max(4vw, 1rem);
+  > div { display: grid; gap: 1.3rem; padding-block: 2rem 4rem; }
+  h1 { font-size: clamp(2.3rem, 1.3rem + 3.6vw, 4.2rem); line-height: 1.02; text-wrap: balance; }
+  p { color: #dcebd9; font-size: 1.18rem; max-width: 42ch; }
+  .btn { min-height: 52px; padding-inline: 1.4rem; }
+  img { width: 100%; height: min(72vh, 640px); object-fit: cover; object-position: 38% 70%; border-top-left-radius: 90px; }
+  @media (max-width: 860px) {
+    grid-template-columns: minmax(0, 1fr); gap: 0; padding-left: 0;
+    > div { padding: 1.5rem max(4vw, 1rem) 2rem; }
+    img { height: 340px; border-top-left-radius: 48px; }
+  }
 }
-.band { padding: clamp(2.5rem, 5vw, 4rem) max(4vw, 1rem); > h2 { margin-bottom: 1.25rem; } h2 { font-size: 1.7rem; } }
-.how {
-  display: grid; gap: 2.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); background: var(--leaf-soft);
-  ol { list-style: decimal; padding-left: 1.3rem; margin-top: 1rem; display: grid; gap: 0.6rem; max-width: 46ch; }
-  li::marker { color: var(--leaf); font-weight: 700; }
+
+.band { padding: clamp(2.5rem, 5vw, 4.5rem) max(4vw, 1rem); > h2 { margin-bottom: 1.4rem; } h2 { font-size: clamp(1.7rem, 1.4rem + 1vw, 2.2rem); } }
+.tinted { background: var(--bg); }
+@media (min-width: 1000px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.story {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: clamp(1.5rem, 5vw, 5rem);
+  img { width: 100%; height: clamp(260px, 36vw, 460px); object-fit: cover; border-radius: 28px; }
+  > div { display: grid; justify-items: start; gap: 1.4rem; }
+  ol { display: grid; gap: 0.9rem; max-width: 46ch; counter-reset: step; }
+  li { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 0.9rem; counter-increment: step; }
+  li::before { content: counter(step); display: grid; place-items: center; height: 34px; border-radius: 50%; background: var(--wait-bg); color: var(--wait); font-weight: 700; }
+  @media (max-width: 760px) { grid-template-columns: minmax(0, 1fr); }
 }
-footer { background: #164f2a; color: #e2f1dd; padding-block: 1.75rem; }
+.flip { padding-top: 0; }
+@media (min-width: 761px) { .flip img { order: 1; } }
+footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; background: #0f3a1f; color: #dcebd9; padding-block: 2rem; }

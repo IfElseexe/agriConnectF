@@ -5,17 +5,17 @@ import { Api, errorMessage } from '../../core/api';
 import { Auth } from '../../core/auth';
 import { FieldError } from '../../ui/fields';
 import { Icon } from '../../ui/icon';
-import { Scenery } from '../../ui/scenery';
+import { PhotoSlides } from '../../ui/photo-slides';
 
 @Component({
   selector: 'app-sign-up',
-  imports: [ReactiveFormsModule, RouterLink, FieldError, Icon, Scenery],
+  imports: [ReactiveFormsModule, RouterLink, FieldError, Icon, PhotoSlides],
   template: `
-    <app-scenery />
+    <app-photo-slides />
     <section>
       <form [formGroup]="form" (ngSubmit)="submit()">
         <a class="brand" routerLink="/"><app-icon name="leaf" />AgriConnect</a>
-        <h1>Create your account</h1>
+        <div><h1>Create your account</h1><p class="muted">Free for farmers and buyers.</p></div>
         <fieldset class="roles">
           <legend>I want to</legend>
           <label><input type="radio" formControlName="role" value="buyer" /><app-icon name="basket" />Buy</label>

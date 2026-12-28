@@ -10,14 +10,14 @@ import { Loader } from '../../core/loader';
 import { CartItem } from '../../core/models';
 import { FieldError } from '../../ui/fields';
 import { Icon } from '../../ui/icon';
-import { NairaPipe, PhotoPipe } from '../../ui/pipes';
+import { NairaPipe, OnePipe, PhotoPipe } from '../../ui/pipes';
 import { Empty, Loading } from '../../ui/state';
 import { Stepper } from '../../ui/stepper';
 import { Toasts } from '../../ui/toasts';
 
 @Component({
   selector: 'app-cart',
-  imports: [ReactiveFormsModule, RouterLink, FieldError, Icon, NairaPipe, PhotoPipe, Empty, Loading, Stepper],
+  imports: [ReactiveFormsModule, RouterLink, FieldError, Icon, NairaPipe, OnePipe, PhotoPipe, Empty, Loading, Stepper],
   template: `
     <div class="page">
       <h1>Your cart</h1>
@@ -33,7 +33,7 @@ import { Toasts } from '../../ui/toasts';
                       <img class="thumb" [src]="item.imageId | photo" alt="" />
                       <div class="name">
                         <a [routerLink]="['/buyer/market', item.productId]">{{ item.name }}</a>
-                        <small class="muted">{{ item.price | naira }} per {{ item.unit }}</small>
+                        <small class="muted">{{ item.price | naira }} per {{ item.unit | one }}</small>
                         @if (item.quantity > item.available) {
                           <small class="error">{{ item.available ? 'Only ' + item.available + ' ' + item.unit + ' left' : 'No longer available' }}</small>
                         }

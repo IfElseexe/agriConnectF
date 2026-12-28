@@ -70,7 +70,7 @@ const NAV: Record<Role, NavItem[]> = {
           <i>{{ initial() }}</i><span><strong>{{ auth.user()?.username }}</strong><small>Account settings</small></span>
         </a>
         <div class="row">
-          <button class="btn quiet small" (click)="auth.signOut()"><app-icon name="sign-out" />Sign out</button>
+          <button class="btn clear small" (click)="auth.signOut()"><app-icon name="sign-out" />Sign out</button>
           <button class="icon-btn" [attr.aria-label]="theme.dark() ? 'Use light colours' : 'Use dark colours'" (click)="theme.toggle()"><app-icon [name]="theme.dark() ? 'sun' : 'moon'" /></button>
         </div>
       </div>

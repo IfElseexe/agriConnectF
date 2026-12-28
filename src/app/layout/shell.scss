@@ -10,31 +10,33 @@ main { padding: 2rem clamp(1rem, 3vw, 2.5rem) 4rem; min-width: 0; }
 aside {
   position: sticky; top: 0; height: 100vh; height: 100dvh; padding: 1.5rem 1rem 1rem;
   display: flex; flex-direction: column; gap: 1.5rem; overflow-y: auto;
-  background: var(--surface); border-right: 1px solid var(--line);
-  .brand { padding-inline: 0.8rem; }
+  background: var(--side); color: #fff;
+  .brand { padding-inline: 0.8rem; color: inherit; app-icon { color: var(--sun); } }
 }
 nav { display: grid; gap: 0.25rem; }
 nav a, .me a {
   display: flex; align-items: center; gap: 0.8rem; min-height: 46px; padding: 0.4rem 0.8rem;
-  border-radius: 10px; color: var(--ink); font-weight: 600; text-decoration: none;
-  &:hover { background: var(--sunk); }
-  &.on { background: var(--leaf-soft); color: var(--leaf-strong); }
+  border-radius: 12px; color: #e6f1e3; font-weight: 600; text-decoration: none;
+  &:hover { background: rgb(255 255 255 / 10%); }
+  &.on { background: var(--sun); color: #2b1d00; }
 }
-nav app-icon { width: 1.4rem; text-align: center; color: var(--muted); }
+nav app-icon { width: 1.4rem; text-align: center; color: #a9c7ae; }
 nav .on app-icon { color: inherit; }
 b {
   margin-left: auto; min-width: 1.4rem; padding: 0 0.4rem; border-radius: 99px;
-  background: var(--tomato); color: var(--surface); font-size: 0.8rem; line-height: 1.4rem; text-align: center;
+  background: #c8412a; color: #fff; font-size: 0.8rem; line-height: 1.4rem; text-align: center;
 }
 
 .me {
-  margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--line); display: grid; gap: 0.75rem;
-  i { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--leaf); color: var(--on-leaf); font-style: normal; font-weight: 700; }
+  margin-top: auto; padding-top: 1rem; border-top: 1px solid rgb(255 255 255 / 18%); display: grid; gap: 0.75rem;
+  i { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 50%; background: #e2f1dd; color: #164f2a; font-style: normal; font-weight: 700; }
   span { display: grid; line-height: 1.3; min-width: 0; }
   strong { overflow: hidden; text-overflow: ellipsis; }
-  small { color: var(--muted); font-weight: 500; }
+  small { color: inherit; opacity: 0.85; font-weight: 500; }
   .btn { flex: 1; }
+  .icon-btn:hover { background: rgb(255 255 255 / 12%); }
 }
+aside :focus-visible { outline-color: #fff; }
 
 .top { display: none; }
 

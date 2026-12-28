@@ -21,3 +21,7 @@ export async function shrinkPhoto(file: File, maxSide = 1280): Promise<Blob> {
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Could not read this photo'))), 'image/jpeg', 0.82)
   );
 }
+
+/** Picture for a product category: "Herbs & Spices" is photos/categories/herbs-spices.webp. */
+export const categoryPhoto = (category: string): string =>
+  `photos/categories/${category.toLowerCase().replace(/[^a-z]+/g, '-')}.webp`;

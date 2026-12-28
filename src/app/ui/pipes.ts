@@ -14,3 +14,9 @@ export class NairaPipe implements PipeTransform {
 export class PhotoPipe implements PipeTransform {
   transform = photoUrl;
 }
+
+/** The unit for one: "bags" → "bag", so prices read "per bag". */
+@Pipe({ name: 'one' })
+export class OnePipe implements PipeTransform {
+  transform = (unit: string) => (unit === 'bunches' ? 'bunch' : unit.replace(/s$/, ''));
+}

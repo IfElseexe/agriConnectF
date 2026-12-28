@@ -3,39 +3,46 @@ import { RouterLink } from '@angular/router';
 import { Api } from '../core/api';
 import { Auth } from '../core/auth';
 import { Product } from '../core/models';
+import { CategoryTiles } from '../ui/category-tiles';
 import { Icon } from '../ui/icon';
 import { ProductCard } from '../ui/product-card';
-import { Scenery } from '../ui/scenery';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, Icon, ProductCard, Scenery],
+  imports: [RouterLink, CategoryTiles, Icon, ProductCard],
   template: `
-    <header>
-      <a class="brand" routerLink="/"><app-icon name="leaf" />AgriConnect</a>
-      @if (auth.user(); as user) {
-        <a class="btn" [routerLink]="['/', user.role]">Go to my account</a>
-      } @else {
-        <nav class="row"><a class="btn plain" routerLink="/sign-in">Sign in</a><a class="btn" routerLink="/sign-up">Join free</a></nav>
-      }
-    </header>
-
-    <section class="hero">
-      <app-scenery />
-      <div>
-        <h1>Fresh from the farm, without the middlemen</h1>
-        <p>Buy straight from farmers across Nigeria, agree the details in chat, and pay when it arrives.</p>
-        @if (!auth.user()) {
-          <div class="row">
-            <a class="btn" routerLink="/sign-up" [queryParams]="{ as: 'buyer' }">Buy produce</a>
-            <a class="btn light" routerLink="/sign-up" [queryParams]="{ as: 'farmer' }">Sell my harvest</a>
-          </div>
+    <div class="top">
+      <header>
+        <a class="brand" routerLink="/"><app-icon name="leaf" />AgriConnect</a>
+        @if (auth.user(); as user) {
+          <a class="btn sun" [routerLink]="['/', user.role]">Go to my account</a>
+        } @else {
+          <nav class="row"><a class="btn clear" routerLink="/sign-in">Sign in</a><a class="btn sun" routerLink="/sign-up">Join free</a></nav>
         }
-      </div>
+      </header>
+
+      <section class="hero">
+        <div>
+          <h1>Fresh from the farm, without the middlemen</h1>
+          <p>Buy straight from farmers across Nigeria, agree the details in chat, and pay when it arrives.</p>
+          @if (!auth.user()) {
+            <div class="row">
+              <a class="btn sun" routerLink="/sign-up" [queryParams]="{ as: 'buyer' }"><app-icon name="basket" />Buy produce</a>
+              <a class="btn clear" routerLink="/sign-up" [queryParams]="{ as: 'farmer' }"><app-icon name="tractor" />Sell my harvest</a>
+            </div>
+          }
+        </div>
+        <img src="photos/hero.webp" alt="A trader sorting fresh peppers and tomatoes at a Nigerian market" fetchpriority="high" />
+      </section>
+    </div>
+
+    <section class="band">
+      <h2>Shop by category</h2>
+      <app-category-tiles />
     </section>
 
     @if (products().length) {
-      <section class="band">
+      <section class="band tinted">
         <h2>On sale now</h2>
         <div class="grid">
           @for (product of products(); track product.id) { <app-product-card [product]="product" [link]="['/buyer/market', product.id]" /> }
@@ -43,7 +50,8 @@ import { Scenery } from '../ui/scenery';
       </section>
     }
 
-    <section class="band how">
+    <section class="band story">
+      <img src="photos/buying.webp" alt="A seller cutting fresh watermelon at the roadside" loading="lazy" />
       <div>
         <h2>If you're buying</h2>
         <ol>
@@ -52,7 +60,11 @@ import { Scenery } from '../ui/scenery';
           <li>Order from several farmers in one checkout.</li>
           <li>Pay on delivery. If something is wrong, report it and we step in.</li>
         </ol>
+        <a class="btn" routerLink="/sign-up" [queryParams]="{ as: 'buyer' }">Start buying</a>
       </div>
+    </section>
+    <section class="band story flip">
+      <img src="photos/growing.webp" alt="A farmer smiling as she plants seedlings" loading="lazy" />
       <div>
         <h2>If you're farming</h2>
         <ol>
@@ -61,10 +73,11 @@ import { Scenery } from '../ui/scenery';
           <li>Accept orders and mark them shipped.</li>
           <li>See going rates and what you earn each month.</li>
         </ol>
+        <a class="btn" routerLink="/sign-up" [queryParams]="{ as: 'farmer' }">Start selling</a>
       </div>
     </section>
 
-    <footer class="band">AgriConnect, connecting farmers and buyers across Nigeria.</footer>`,
+    <footer class="band"><span class="brand"><app-icon name="leaf" />AgriConnect</span><p>Connecting farmers and buyers across Nigeria.</p></footer>`,
   styleUrl: './home.scss',
 })
 export class Home {
