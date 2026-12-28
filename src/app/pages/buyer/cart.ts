@@ -32,7 +32,7 @@ import { Toasts } from '../../ui/toasts';
                     <div class="line">
                       <img class="thumb" [src]="item.imageId | photo" alt="" />
                       <div class="name">
-                        <a [routerLink]="['/buyer/market', item.productId]">{{ item.name }}</a>
+                        <a [routerLink]="['/market', item.productId]">{{ item.name }}</a>
                         <small class="muted">{{ item.price | naira }} per {{ item.unit | one }}</small>
                         @if (item.quantity > item.available) {
                           <small class="error">{{ item.available ? 'Only ' + item.available + ' ' + item.unit + ' left' : 'No longer available' }}</small>
@@ -64,7 +64,7 @@ import { Toasts } from '../../ui/toasts';
             </form>
           </div>
         } @else {
-          <app-empty icon="cart" title="Your cart is empty" text="Find something fresh and it will wait for you here."><a class="btn" routerLink="/buyer/market">Browse the market</a></app-empty>
+          <app-empty icon="cart" title="Your cart is empty" text="Find something fresh and it will wait for you here."><a class="btn" routerLink="/">Go to the shop</a></app-empty>
         }
       } @else { <app-loading [error]="loaded.error()" (retry)="loaded.load()" /> }
     </div>`,

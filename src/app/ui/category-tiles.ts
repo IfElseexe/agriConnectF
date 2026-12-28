@@ -11,10 +11,10 @@ import { categoryPhoto } from '../core/photo';
   imports: [RouterLink],
   template: `
     @if (selected() !== undefined) {
-      <a class="all" routerLink="/buyer/market" [class.on]="!selected()" [attr.aria-current]="!selected() || null"><img src="photos/buyer.webp" alt="" /><span>All produce</span></a>
+      <a class="all" routerLink="/market" [class.on]="!selected()" [attr.aria-current]="!selected() || null"><img src="photos/buyer.webp" alt="" /><span>All produce</span></a>
     }
     @for (category of options()?.categories; track category) {
-      <a routerLink="/buyer/market" [queryParams]="{ category }" [class.on]="category === selected()" [attr.aria-current]="category === selected() || null">
+      <a routerLink="/market" [queryParams]="{ category }" [class.on]="category === selected()" [attr.aria-current]="category === selected() || null">
         <img [src]="photo(category)" alt="" loading="lazy" /><span>{{ category }}</span>
       </a>
     }`,

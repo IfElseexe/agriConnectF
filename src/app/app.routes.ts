@@ -11,22 +11,8 @@ const shared: Routes = [
 ];
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', title: 'AgriConnect: fresh from Nigerian farms', loadComponent: () => import('./pages/home').then((m) => m.Home) },
   { path: 'sign-in', title: 'Sign in | AgriConnect', canActivate: [visitorsOnly], loadComponent: () => import('./pages/auth/sign-in').then((m) => m.SignIn) },
   { path: 'sign-up', title: 'Create an account | AgriConnect', canActivate: [visitorsOnly], loadComponent: () => import('./pages/auth/sign-up').then((m) => m.SignUp) },
-  {
-    path: 'buyer',
-    loadComponent: shell,
-    canActivate: [only('buyer')],
-    children: [
-      { path: '', title: 'Home | AgriConnect', loadComponent: () => import('./pages/buyer/dashboard').then((m) => m.BuyerDashboard) },
-      { path: 'market', title: 'Market | AgriConnect', loadComponent: () => import('./pages/buyer/market').then((m) => m.Market) },
-      { path: 'market/:id', title: 'Product | AgriConnect', loadComponent: () => import('./pages/buyer/product').then((m) => m.ProductPage) },
-      { path: 'cart', title: 'Cart | AgriConnect', loadComponent: () => import('./pages/buyer/cart').then((m) => m.CartPage) },
-      ...shared,
-      { path: '**', redirectTo: '' },
-    ],
-  },
   {
     path: 'farmer',
     loadComponent: shell,
@@ -54,5 +40,28 @@ export const routes: Routes = [
       { path: '**', redirectTo: '' },
     ],
   },
-  { path: '**', redirectTo: '' },
+  {
+    // The shop is open to everyone; only what's under /buyer needs an account
+    path: '',
+    loadComponent: () => import('./layout/store').then((m) => m.Store),
+    children: [
+      { path: '', pathMatch: 'full', title: 'AgriConnect: fresh from Nigerian farms', loadComponent: () => import('./pages/shop').then((m) => m.Shop) },
+      { path: 'market', title: 'Market | AgriConnect', loadComponent: () => import('./pages/buyer/market').then((m) => m.Market) },
+      { path: 'market/:id', title: 'Product | AgriConnect', loadComponent: () => import('./pages/buyer/product').then((m) => m.ProductPage) },
+      // Addresses from before the shop was public
+      { path: 'buyer', pathMatch: 'full', redirectTo: '/' },
+      { path: 'buyer/market', redirectTo: '/market' },
+      { path: 'buyer/market/:id', redirectTo: '/market/:id' },
+      {
+        path: 'buyer',
+        canActivate: [only('buyer')],
+        children: [
+          { path: 'cart', title: 'Cart | AgriConnect', loadComponent: () => import('./pages/buyer/cart').then((m) => m.CartPage) },
+          { path: 'activity', title: 'Your activity | AgriConnect', loadComponent: () => import('./pages/buyer/activity').then((m) => m.Activity) },
+          ...shared,
+        ],
+      },
+    ],
+  },
+  { path: '**', redirectTo: '/' },
 ];

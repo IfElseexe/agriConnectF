@@ -96,6 +96,9 @@ export interface Chat {
   partnerName: string;
   partnerRole: Role;
   lastMessage: string | null;
+  /** Whether I wrote the last message, and whether it was read. */
+  lastMine: boolean | null;
+  lastRead: boolean | null;
   unread: number;
   updatedAt: string;
 }
@@ -106,6 +109,12 @@ export interface Message {
   senderId: string;
   body: string;
   createdAt: string;
+}
+
+export interface ChatUpdates {
+  messages: Message[];
+  /** When I sent the last message the other person has read. */
+  readTo: string | null;
 }
 
 export interface Announcement {

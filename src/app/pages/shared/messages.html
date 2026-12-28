@@ -1,46 +1,64 @@
-<div class="page">
-  <h1>Messages</h1>
-  @if (loaded.data() || inbox.chats().length) {
-    @if (inbox.chats().length) {
-      <div class="card chat">
+@if (loaded.data() || inbox.chats().length) {
+  @if (inbox.chats().length) {
+    <div class="chat">
+      <aside>
+        <header><h1>Messages</h1></header>
+        <label class="find"><app-icon name="search" /><input type="search" placeholder="Search chats" aria-label="Search chats" [(ngModel)]="find" /></label>
         <nav aria-label="Chats">
-          @for (chat of inbox.chats(); track chat.id) {
-            <button [class.on]="chat.id === chatId()" [attr.aria-current]="chat.id === chatId() || null" (click)="open(chat.id)">
+          @for (chat of listed(); track chat.id) {
+            <button [class.on]="chat.id === chatId()" [class.unread]="chat.unread" [attr.aria-current]="chat.id === chatId() || null" (click)="open(chat.id)">
               <i>{{ chat.partnerName.charAt(0).toUpperCase() }}</i>
-              <span><strong>{{ chat.partnerName }}</strong><small>{{ chat.lastMessage ?? 'No messages yet' }}</small></span>
-              @if (chat.unread) { <b [attr.aria-label]="chat.unread + ' unread'">{{ chat.unread }}</b> }
+              <span>
+                <span class="line"><strong>{{ chat.partnerName }}</strong><time>{{ chat.updatedAt | date: (day(chat.updatedAt) === today ? 'HH:mm' : 'd MMM') }}</time></span>
+                <span class="line">
+                  <small>@if (chat.lastMine) { <app-icon [name]="chat.lastRead ? 'check-double' : 'check'" [class.read]="chat.lastRead" /> }{{ chat.lastMessage ?? 'No messages yet' }}</small>
+                  @if (chat.unread) { <b [attr.aria-label]="chat.unread + ' unread'">{{ chat.unread }}</b> }
+                </span>
+              </span>
             </button>
-          }
+          } @empty { <p>No chat with that name.</p> }
         </nav>
+      </aside>
 
-        <section>
-          @if (current(); as chat) {
-            <header>
-              <button class="icon-btn back" aria-label="All chats" (click)="open(null)"><app-icon name="back" /></button>
-              <div><h2>{{ chat.partnerName }}</h2><small class="muted">{{ chat.partnerRole | titlecase }}</small></div>
-            </header>
-            <div class="log" #scroller role="log" aria-label="Conversation">
-              @if (messages(); as list) {
-                @for (message of list; track message.id) {
-                  @let day = message.createdAt | date: 'd MMM y';
-                  @if ($first || day !== (list[$index - 1].createdAt | date: 'd MMM y')) { <small class="day">{{ day }}</small> }
-                  <p [class.mine]="message.senderId === auth.user()?.id">{{ message.body }}<small>{{ message.createdAt | date: 'HH:mm' }}</small></p>
-                } @empty { <p class="hint">Say hello to {{ chat.partnerName }}.</p> }
-              } @else { <p class="hint">Loading...</p> }
-            </div>
-            <form (ngSubmit)="send()">
-              <textarea class="input" name="draft" rows="1" maxlength="4000" placeholder="Write a message" aria-label="Message" [(ngModel)]="draft" (keydown.enter)="onEnter($event)"></textarea>
-              <button class="btn" aria-label="Send" [disabled]="sending() || !draft().trim()"><app-icon name="send" /></button>
-            </form>
-          } @else {
-            <app-empty icon="chat" title="Pick a chat" text="Choose someone on the left to read and reply." />
-          }
-        </section>
-      </div>
-    } @else {
-      <app-empty icon="chat" title="No chats yet" [text]="auth.user()?.role === 'buyer' ? 'Open a product and ask the farmer a question to start one.' : 'Chats show here when someone writes to you. You can also start one from an order.'" />
-    }
+      <section>
+        @if (current(); as chat) {
+          <header>
+            <button class="icon-btn back" aria-label="All chats" (click)="open(null)"><app-icon name="back" /></button>
+            <i>{{ chat.partnerName.charAt(0).toUpperCase() }}</i>
+            <div><h2>{{ chat.partnerName }}</h2><small>{{ chat.partnerRole | titlecase }}</small></div>
+          </header>
+          <div class="log" #scroller role="log" aria-label="Conversation" tabindex="0" (scroll)="onScroll(scroller)">
+            @if (conversation(); as talk) {
+              @for (message of talk.bubbles; track message.id) {
+                @let before = talk.bubbles[$index - 1];
+                @let newDay = !before || day(before.createdAt) !== day(message.createdAt);
+                @if (newDay) { <span class="day">{{ day(message.createdAt) === today ? 'Today' : (message.createdAt | date: 'd MMMM y') }}</span> }
+                <p [class.mine]="mine(message)" [class.tail]="newDay || before.senderId !== message.senderId">{{ message.body }}<small>{{ message.createdAt | date: 'HH:mm' }}
+                  @if (mine(message)) {
+                    @if (message.state) { <app-icon [name]="message.state === 'failed' ? 'alert' : 'clock'" /> }
+                    @else if (talk.readTo && message.createdAt <= talk.readTo) { <app-icon class="read" name="check-double" /><span class="sr">Read</span> }
+                    @else { <app-icon name="check" /><span class="sr">Sent</span> }
+                  }</small></p>
+                @if (message.state === 'failed') { <button class="link again" (click)="post(message)">Not sent. Try again</button> }
+              } @empty { <span class="day">Say hello to {{ chat.partnerName }}.</span> }
+            } @else { <span class="day">Loading...</span> }
+          </div>
+          @if (away()) { <button class="newest" aria-label="Go to the newest message" (click)="toNewest(scroller)"><app-icon name="down" /></button> }
+          <form (ngSubmit)="send()">
+            <textarea name="draft" rows="1" maxlength="4000" placeholder="Type a message" aria-label="Message" [(ngModel)]="draft" (keydown.enter)="onEnter($event)"></textarea>
+            <button aria-label="Send" [disabled]="!draft().trim()"><app-icon name="send" /></button>
+          </form>
+        } @else {
+          <app-empty icon="chat" title="Pick a chat" text="Choose someone on the left to read and reply." />
+        }
+      </section>
+    </div>
   } @else {
-    <app-loading [error]="loaded.error()" (retry)="loaded.load()" />
+    <div class="page">
+      <h1>Messages</h1>
+      <app-empty icon="chat" title="No chats yet" [text]="auth.user()?.role === 'buyer' ? 'Open a product and ask the farmer a question to start one.' : 'Chats show here when someone writes to you. You can also start one from an order.'" />
+    </div>
   }
-</div>
+} @else {
+  <div class="page"><h1>Messages</h1><app-loading [error]="loaded.error()" (retry)="loaded.load()" /></div>
+}

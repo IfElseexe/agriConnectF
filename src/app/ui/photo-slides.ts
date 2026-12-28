@@ -1,4 +1,5 @@
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component } from '@angular/core';
+import { slideshow } from '../core/slideshow';
 import { Icon } from './icon';
 
 const SLIDES = [
@@ -13,32 +14,20 @@ const SLIDES = [
   imports: [Icon],
   template: `
     @for (slide of slides; track slide.photo) {
-      <figure [class.on]="$index === current()" [attr.aria-hidden]="$index !== current()">
+      <figure [class.on]="$index === show.current()" [attr.aria-hidden]="$index !== show.current()">
         <img [src]="slide.photo" alt="" [attr.fetchpriority]="$first ? 'high' : 'low'" />
         <figcaption><strong>{{ slide.title }}</strong><span>{{ slide.text }}</span></figcaption>
       </figure>
     }
     <div class="controls">
       @for (slide of slides; track slide.photo) {
-        <button type="button" class="dot" [class.on]="$index === current()" [attr.aria-label]="'Photo ' + ($index + 1)" [attr.aria-current]="$index === current() || null" (click)="show($index)"><i></i></button>
+        <button type="button" class="dot" [class.on]="$index === show.current()" [attr.aria-label]="'Photo ' + ($index + 1)" [attr.aria-current]="$index === show.current() || null" (click)="show.show($index)"><i></i></button>
       }
-      <button type="button" class="play" [attr.aria-label]="playing() ? 'Pause slideshow' : 'Play slideshow'" (click)="playing.set(!playing())"><app-icon [name]="playing() ? 'pause' : 'play'" /></button>
+      <button type="button" class="play" [attr.aria-label]="show.playing() ? 'Pause slideshow' : 'Play slideshow'" (click)="show.toggle()"><app-icon [name]="show.playing() ? 'pause' : 'play'" /></button>
     </div>`,
   styleUrl: './photo-slides.scss',
 })
 export class PhotoSlides {
   protected slides = SLIDES;
-  protected current = signal(0);
-  protected playing = signal(!matchMedia('(prefers-reduced-motion: reduce)').matches);
-
-  constructor() {
-    const timer = setInterval(() => this.playing() && this.current.update((i) => (i + 1) % SLIDES.length), 5500);
-    inject(DestroyRef).onDestroy(() => clearInterval(timer));
-  }
-
-  /** Picking a photo keeps it there. */
-  protected show(index: number): void {
-    this.current.set(index);
-    this.playing.set(false);
-  }
+  protected show = slideshow(() => SLIDES.length, 5500);
 }

@@ -1,4 +1,4 @@
-:host { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100%; }
+:host { --above: 6rem; display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100%; }
 main { padding: 2rem clamp(1rem, 3vw, 2.5rem) 4rem; min-width: 0; }
 
 .brand {
@@ -41,7 +41,7 @@ aside :focus-visible { outline-color: #fff; }
 .top { display: none; }
 
 @media (max-width: 860px) {
-  :host { display: block; }
+  :host { --above: 7.6rem; display: block; }
   main { padding-top: 1.25rem; }
   .top {
     position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem;

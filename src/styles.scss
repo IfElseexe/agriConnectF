@@ -225,4 +225,7 @@ tbody tr + tr { border-top: 1px solid var(--line); }
   .icon-btn:hover { background: rgb(128 128 128 / 30%); }
 }
 
+/* Above the tab bar and the message box */
+@media (max-width: 860px) { .toasts { bottom: calc(72px + env(safe-area-inset-bottom)); } }
+
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

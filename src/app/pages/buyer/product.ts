@@ -1,24 +1,25 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Component, computed, effect, inject, input, linkedSignal, signal, untracked } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Api } from '../../core/api';
-import { Cart } from '../../core/cart';
+import { Auth } from '../../core/auth';
+import { Buying } from '../../core/buying';
 import { Loader } from '../../core/loader';
 import { Product } from '../../core/models';
 import { Badge } from '../../ui/badge';
 import { Icon } from '../../ui/icon';
 import { NairaPipe, OnePipe, PhotoPipe } from '../../ui/pipes';
+import { ProductRow } from '../../ui/product-row';
 import { Loading } from '../../ui/state';
 import { Stepper } from '../../ui/stepper';
-import { Toasts } from '../../ui/toasts';
 
 @Component({
   selector: 'app-product',
-  imports: [DatePipe, RouterLink, Badge, Icon, NairaPipe, OnePipe, PhotoPipe, Loading, Stepper],
+  imports: [DatePipe, RouterLink, Badge, Icon, NairaPipe, OnePipe, PhotoPipe, ProductRow, Loading, Stepper],
   template: `
     <div class="page">
-      <a class="row" routerLink="/buyer/market"><app-icon name="back" />Back to the market</a>
-      @if (product?.data(); as p) {
+      <a class="row" routerLink="/"><app-icon name="back" />Back to the shop</a>
+      @if (product().data(); as p) {
         <article>
           <img [src]="p.imageId | photo" [alt]="p.name" />
           <div class="stack">
@@ -29,13 +30,13 @@ import { Toasts } from '../../ui/toasts';
             @if (p.quantity) {
               <div class="buy">
                 <app-stepper [(value)]="quantity" [max]="p.quantity" />
-                <button class="btn" [disabled]="busy()" (click)="add(p)"><app-icon name="cart-add" />{{ inCart() ? 'Update cart' : 'Add to cart' }}, {{ p.price * quantity() | naira }}</button>
+                <button class="btn" [disabled]="buying.busy() === p.id" (click)="buying.add(p, quantity())"><app-icon name="cart-add" />{{ inCart() ? 'Update cart' : 'Add to cart' }}, {{ p.price * quantity() | naira }}</button>
               </div>
-              <p class="muted">{{ p.quantity }} {{ p.unit }} available@if (inCart(); as line) { <span>, {{ line.quantity }} in your cart</span> }</p>
+              <p class="muted">{{ p.quantity }} {{ p.unit }} available@if (inCart(); as n) { <span>, {{ n }} in <a routerLink="/buyer/cart">your cart</a></span> }</p>
             } @else { <app-badge status="sold-out" /> }
 
             <dl class="card">
-              <div><dt>Farmer</dt><dd>{{ p.farmerName }} <button class="link" (click)="chat(p)">Ask a question</button></dd></div>
+              <div><dt>Farmer</dt><dd>{{ p.farmerName }} <button class="link" (click)="buying.ask(p)">Ask a question</button></dd></div>
               @if (p.location) { <div><dt>Location</dt><dd>{{ p.location }}</dd></div> }
               @if (p.harvestStart || p.harvestEnd) { <div><dt>Harvest</dt><dd>{{ p.harvestStart | date: 'd MMM y' }}@if (p.harvestStart && p.harvestEnd) { to } {{ p.harvestEnd | date: 'd MMM y' }}</dd></div> }
               @if (p.storage) { <div><dt>Storage</dt><dd>{{ p.storage }}</dd></div> }
@@ -43,9 +44,11 @@ import { Toasts } from '../../ui/toasts';
             </dl>
           </div>
         </article>
-      } @else { <app-loading [error]="product?.error() ?? ''" (retry)="product?.load()" /> }
+        @if (others().length) { <app-product-row title="More like this" [products]="others()" [all]="{ category: p.category }" /> }
+      } @else { <app-loading [error]="product().error()" (retry)="product().load()" /> }
     </div>`,
   styles: `
+    app-product-row { --gutter: 0px; }
     article { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 2rem; align-items: start; }
     img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 16px; background: var(--sunk); }
     .price { font: 700 1.8rem var(--display); }
@@ -58,41 +61,36 @@ import { Toasts } from '../../ui/toasts';
     dt { color: var(--muted); }
   `,
 })
-export class ProductPage implements OnInit {
+export class ProductPage {
   private api = inject(Api);
-  private cart = inject(Cart);
-  private router = inject(Router);
-  private toasts = inject(Toasts);
+  private auth = inject(Auth);
+  protected buying = inject(Buying);
 
   id = input.required<string>();
-  protected product?: Loader<Product>;
-  protected quantity = signal(1);
-  protected busy = signal(false);
-  protected inCart = computed(() => this.cart.items().find((item) => item.productId === this.id()));
+  /** Set when a visitor pressed "Ask a question" and then signed in. */
+  ask = input<string>();
 
-  ngOnInit(): void {
-    this.product = new Loader(() => this.api.product(this.id()));
-    this.quantity.set(this.inCart()?.quantity ?? 1);
-  }
+  protected product = computed(() => {
+    const id = this.id();
+    return untracked(() => new Loader(() => this.api.product(id)));
+  });
+  protected inCart = computed(() => this.buying.inCart(this.id()));
+  protected quantity = linkedSignal({ source: () => ({ id: this.id(), inCart: this.inCart() }), computation: ({ inCart }) => inCart ?? 1 });
 
-  protected add(product: Product): void {
-    this.busy.set(true);
-    this.cart.set(product.id, Math.min(this.quantity(), product.quantity)).subscribe({
-      next: () => {
-        this.busy.set(false);
-        this.toasts.show(`${product.name} is in your cart`);
-      },
-      error: (err) => {
-        this.busy.set(false);
-        this.toasts.error(err);
-      },
-    });
-  }
+  private similar = signal<Product[]>([]);
+  protected others = computed(() => this.similar().filter((p) => p.id !== this.id() && p.quantity > 0));
 
-  protected chat(product: Product): void {
-    this.api.openChat(product.farmerId).subscribe({
-      next: (chat) => this.router.navigate(['/buyer/messages'], { queryParams: { chat: chat.id } }),
-      error: this.toasts.error,
+  constructor() {
+    let asked = false;
+    effect(() => {
+      const product = this.product().data();
+      if (!product) return;
+      untracked(() => {
+        // Extra, so the page is fine without it
+        this.api.market({ category: product.category }).subscribe({ next: (list) => this.similar.set(list), error: () => {} });
+        if (this.ask() && !asked && this.auth.user()?.role === 'buyer') this.buying.ask(product);
+        asked = true;
+      });
     });
   }
 }

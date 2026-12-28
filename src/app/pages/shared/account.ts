@@ -1,15 +1,17 @@
 import { Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { catchError, of } from 'rxjs';
 import { Api } from '../../core/api';
 import { Auth } from '../../core/auth';
 import { FieldError } from '../../ui/fields';
+import { Icon } from '../../ui/icon';
 import { Toasts } from '../../ui/toasts';
 
 @Component({
   selector: 'app-account',
-  imports: [ReactiveFormsModule, FieldError],
+  imports: [ReactiveFormsModule, RouterLink, FieldError, Icon],
   template: `
     <div class="page narrow">
       <div class="page-head"><div><h1>Account</h1><p>{{ auth.user()?.email }}</p></div></div>
@@ -27,6 +29,10 @@ import { Toasts } from '../../ui/toasts';
         <label class="field"><span>New password</span><input type="password" formControlName="next" maxlength="72" autocomplete="new-password" /><app-field-error [control]="password.controls.next" text="Use at least 6 characters" /></label>
         <div class="full"><button class="btn quiet" [disabled]="busy()">Change password</button></div>
       </form>
+      <div class="row">
+        @if (auth.user()?.role === 'buyer') { <a class="btn quiet" routerLink="/buyer/activity"><app-icon name="wallet" />Your spending</a> }
+        <button class="btn quiet" (click)="auth.signOut()"><app-icon name="sign-out" />Sign out</button>
+      </div>
     </div>`,
   styles: '.narrow { max-width: 760px; margin: 0; }',
 })

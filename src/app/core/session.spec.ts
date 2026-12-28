@@ -6,7 +6,7 @@ import { signInAs, user } from '../testing';
 import { API_URL } from './api';
 import { Auth } from './auth';
 import { authInterceptor } from './auth.interceptor';
-import { only, visitorsOnly } from './guards';
+import { afterSignIn, only, visitorsOnly } from './guards';
 
 describe('Session', () => {
   beforeEach(() => {
@@ -25,13 +25,21 @@ describe('Session', () => {
   it('lets each role into its own area only', () => {
     signInAs('buyer');
     expect(visit(only('buyer'))).toBe(true);
-    expect(visit(only('admin'))).toBe('/buyer');
-    expect(visit(visitorsOnly)).toBe('/buyer');
+    expect(visit(only('admin'))).toBe('/');
+    expect(visit(visitorsOnly)).toBe('/');
   });
 
   it('sends visitors to sign in, then back to where they were going', () => {
     expect(visit(only('farmer'), '/farmer/orders')).toBe('/sign-in?next=%2Ffarmer%2Forders');
     expect(visit(visitorsOnly)).toBe(true);
+  });
+
+  it('returns people to where they were, if it is theirs', () => {
+    expect(afterSignIn('buyer', '/market/p1')).toBe('/market/p1');
+    expect(afterSignIn('buyer', '/buyer/cart')).toBe('/buyer/cart');
+    expect(afterSignIn('buyer', '/admin/users')).toBe('/');
+    expect(afterSignIn('farmer', '/market/p1')).toBe('/farmer');
+    expect(afterSignIn('buyer', 'https://other.example/buyer/')).toBe('/');
   });
 
   it('ignores a damaged saved session', () => {

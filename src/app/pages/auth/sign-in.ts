@@ -3,6 +3,8 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../../core/api';
 import { Auth } from '../../core/auth';
+import { Buying } from '../../core/buying';
+import { afterSignIn } from '../../core/guards';
 import { FieldError } from '../../ui/fields';
 import { Icon } from '../../ui/icon';
 import { PhotoSlides } from '../../ui/photo-slides';
@@ -15,7 +17,7 @@ import { PhotoSlides } from '../../ui/photo-slides';
     <section>
       <form [formGroup]="form" (ngSubmit)="submit()">
         <a class="brand" routerLink="/"><app-icon name="leaf" />AgriConnect</a>
-        <div><h1>Welcome back</h1><p class="muted">Sign in to buy, sell and chat.</p></div>
+        <div><h1>Welcome back</h1><p class="muted">{{ waiting ? 'Sign in and ' + waiting.item.name + ' goes straight into your cart.' : 'Sign in to buy, sell and chat.' }}</p></div>
         <label class="field"><span>Email</span>
           <input type="email" formControlName="email" autocomplete="email" />
           <app-field-error [control]="form.controls.email" text="Enter your email address" />
@@ -26,7 +28,7 @@ import { PhotoSlides } from '../../ui/photo-slides';
         </label>
         @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
         <button class="btn wide" [disabled]="busy()">{{ busy() ? 'Signing in...' : 'Sign in' }}</button>
-        <p class="muted">New here? <a routerLink="/sign-up">Create an account</a></p>
+        <p class="muted">New here? <a routerLink="/sign-up" [queryParams]="{ next: next() }">Create an account</a></p>
       </form>
     </section>`,
   styleUrl: './auth-page.scss',
@@ -38,6 +40,7 @@ export class SignIn {
 
   /** Page the visitor was trying to open. */
   next = input<string>();
+  protected waiting = inject(Buying).waiting();
   protected busy = signal(false);
   protected error = signal('');
   protected form = inject(NonNullableFormBuilder).group({
@@ -53,9 +56,7 @@ export class SignIn {
     this.api.logIn(email, password).subscribe({
       next: (session) => {
         this.auth.start(session);
-        const home = `/${session.user.role}`;
-        const next = this.next();
-        this.router.navigateByUrl(next?.startsWith(`${home}/`) ? next : home);
+        this.router.navigateByUrl(afterSignIn(session.user.role, this.next()));
       },
       error: (err) => {
         this.busy.set(false);

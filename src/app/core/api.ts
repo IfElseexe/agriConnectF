@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, shareReplay } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
-  Announcement, CartItem, Chat, ManagedUser, Message, Order, OrderStatus, PriceGuide, Product,
+  Announcement, CartItem, Chat, ChatUpdates, ManagedUser, Message, Order, OrderStatus, PriceGuide, Product,
   ProductOptions, ProductStatus, Stats, User,
 } from './models';
 
@@ -65,8 +65,10 @@ export class Api {
   // Chat
   chats = () => this.get<Chat[]>('/chats');
   openChat = (userId: string) => this.post<Chat>('/chats', { userId });
-  messages = (chatId: string) => this.get<Message[]>(`/chats/${chatId}/messages`);
-  sendMessage = (chatId: string, body: string) => this.post<Message>(`/chats/${chatId}/messages`, { body });
+  /** The conversation, or only what came after a message. */
+  chatUpdates = (chatId: string, after?: string) => this.get<ChatUpdates>(`/chats/${chatId}/updates`, after ? { after } : {});
+  /** The id is ours to pick, so sending again after a lost answer can't post it twice. */
+  sendMessage = (chatId: string, id: string, body: string) => this.post<Message>(`/chats/${chatId}/messages`, { id, body });
 
   // Everything else
   stats = () => this.get<Stats>('/stats');

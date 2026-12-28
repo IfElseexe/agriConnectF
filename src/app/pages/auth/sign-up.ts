@@ -3,6 +3,8 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { Api, errorMessage } from '../../core/api';
 import { Auth } from '../../core/auth';
+import { Buying } from '../../core/buying';
+import { afterSignIn } from '../../core/guards';
 import { FieldError } from '../../ui/fields';
 import { Icon } from '../../ui/icon';
 import { PhotoSlides } from '../../ui/photo-slides';
@@ -15,7 +17,7 @@ import { PhotoSlides } from '../../ui/photo-slides';
     <section>
       <form [formGroup]="form" (ngSubmit)="submit()">
         <a class="brand" routerLink="/"><app-icon name="leaf" />AgriConnect</a>
-        <div><h1>Create your account</h1><p class="muted">Free for farmers and buyers.</p></div>
+        <div><h1>Create your account</h1><p class="muted">{{ waiting ? 'Join and ' + waiting.item.name + ' goes straight into your cart.' : 'Free for farmers and buyers.' }}</p></div>
         <fieldset class="roles">
           <legend>I want to</legend>
           <label><input type="radio" formControlName="role" value="buyer" /><app-icon name="basket" />Buy</label>
@@ -35,7 +37,7 @@ import { PhotoSlides } from '../../ui/photo-slides';
         </label>
         @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
         <button class="btn wide" [disabled]="busy()">{{ busy() ? 'Creating account...' : 'Create account' }}</button>
-        <p class="muted">Already a member? <a routerLink="/sign-in">Sign in</a></p>
+        <p class="muted">Already a member? <a routerLink="/sign-in" [queryParams]="{ next: next() }">Sign in</a></p>
       </form>
     </section>`,
   styleUrl: './auth-page.scss',
@@ -45,8 +47,11 @@ export class SignUp implements OnInit {
   private auth = inject(Auth);
   private router = inject(Router);
 
-  /** Preselected side, from the home page buttons. */
+  /** Preselected side, from the shop's "Sell" links. */
   as = input<string>();
+  /** Page the visitor was trying to open. */
+  next = input<string>();
+  protected waiting = inject(Buying).waiting();
   protected busy = signal(false);
   protected error = signal('');
   protected form = inject(NonNullableFormBuilder).group({
@@ -67,7 +72,7 @@ export class SignUp implements OnInit {
     this.api.signUp(this.form.getRawValue()).subscribe({
       next: (session) => {
         this.auth.start(session);
-        this.router.navigate(['/', session.user.role]);
+        this.router.navigateByUrl(afterSignIn(session.user.role, this.next()));
       },
       error: (err) => {
         this.busy.set(false);

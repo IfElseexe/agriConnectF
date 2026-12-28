@@ -4,9 +4,11 @@ Farmers list their harvest, an admin approves it, and buyers find it, ask questi
 
 | Farmer | Buyer | Admin |
 | --- | --- | --- |
-| List products with a photo, price and stock | Search the market by crop, category or state | Approve, reject or take down products |
+| List products with a photo, price and stock | Browse the shop in rows, search by crop, category or state | Approve, reject or take down products |
 | Accept, ship or decline orders | Order from several farmers in one checkout | See all orders and settle problems |
 | Compare market prices, see earnings | Confirm delivery or report a problem | Suspend or remove users, post announcements |
+
+Anyone can browse the shop. Signing in is only needed to buy, chat or sell, and the product someone picked before signing in goes into their cart.
 
 Everyone gets messages, account settings, light and dark colours, and a phone layout.
 
@@ -35,6 +37,7 @@ To create an admin, see the API's README. Admins can't sign up through the websi
 
 - `src/app/core`: session, API calls, cart, inbox and route guards
 - `src/app/ui`: shared pieces such as cards, badges, dialogs and the chart
-- `src/app/layout`: the sidebar and phone menu
+- `src/app/layout`: `store` around the shop for visitors and buyers, `shell` (the sidebar) for farmers and admins
+- `src/app/core/shelves.ts`: the sections of the shop front
 - `src/app/pages`: one folder for each side, plus `shared` for orders, messages and account
 - `src/styles.scss`: colours, type and common styles
