@@ -1,13 +1,14 @@
 import { TestBed } from '@angular/core/testing';
+import { testProviders } from '../../testing/test-providers';
 
-import { DashboardData } from './dashboard-data';
+import { DashboardDataService } from './dashboard-data';
 
-describe('DashboardData', () => {
-  let service: DashboardData;
+describe('DashboardDataService', () => {
+  let service: DashboardDataService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(DashboardData);
+    TestBed.configureTestingModule({ providers: testProviders });
+    service = TestBed.inject(DashboardDataService);
   });
 
   it('should be created', () => {

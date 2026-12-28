@@ -38,7 +38,7 @@ export class Settings {
   faEyeSlash = faEyeSlash;
   faCog = faCog;
 
-  profileImage: string | ArrayBuffer | null = 'assets/img/default-user.png'; // default avatar
+  profileImage: string | ArrayBuffer | null = 'assets/images/no-image.svg'; // default avatar
   user = {
     name: 'Emmanuel Ajibade',
     email: 'jibacrown007@gmail.com',

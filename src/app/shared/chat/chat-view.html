@@ -1,0 +1,47 @@
+<div class="chat-container">
+  <aside class="chat-sidebar">
+    <h3>Chats</h3>
+    <p class="hint" *ngIf="!loadingChats && chats.length === 0">No chats yet.</p>
+    <button
+      type="button"
+      class="chat-item"
+      *ngFor="let chat of chats"
+      (click)="selectChat(chat)"
+      [class.active]="chat._id === selectedChat?._id">
+      <fa-icon [icon]="faUser"></fa-icon>
+      <span class="chat-summary">
+        <span class="name">{{ partnerName(chat) }}</span>
+        <span class="last" *ngIf="chat.lastMessage?.text">{{ chat.lastMessage?.text }}</span>
+      </span>
+    </button>
+  </aside>
+
+  <section class="chat-main">
+    <ng-container *ngIf="selectedChat; else noChat">
+      <h3>{{ partnerName(selectedChat) }}</h3>
+
+      <div class="messages-box" #scroller>
+        <p class="hint" *ngIf="loadingMessages">Loading messages...</p>
+        <p class="hint" *ngIf="!loadingMessages && !error && messages.length === 0">No messages yet. Say hello!</p>
+        <div class="message" *ngFor="let msg of messages" [class.me]="isMine(msg)">
+          {{ msg.message }}
+          <span class="timestamp">{{ msg.createdAt | date:'shortTime' }}</span>
+        </div>
+      </div>
+
+      <form class="message-input" (ngSubmit)="sendMessage()">
+        <input [(ngModel)]="newMessage" name="message" autocomplete="off"
+               placeholder="Type your message..." aria-label="Message" />
+        <button type="submit" [disabled]="sending || !newMessage.trim()" aria-label="Send">
+          <fa-icon [icon]="faPaperPlane"></fa-icon>
+        </button>
+      </form>
+    </ng-container>
+
+    <ng-template #noChat>
+      <p class="hint empty">Select a chat to start talking.</p>
+    </ng-template>
+
+    <p class="error" *ngIf="error" role="alert">{{ error }}</p>
+  </section>
+</div>

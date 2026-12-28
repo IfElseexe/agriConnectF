@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { testProviders } from '../../testing/test-providers';
 
       import { FarmerSidebar } from './sidebar';
 
@@ -8,7 +9,8 @@ describe('Sidebar', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [FarmerSidebar]
+      imports: [FarmerSidebar],
+      providers: testProviders
     })
     .compileComponents();
 

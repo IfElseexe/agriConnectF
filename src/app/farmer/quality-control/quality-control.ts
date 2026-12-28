@@ -40,8 +40,8 @@ export class QualityControl {
   brixLevel = 7.8;
 
   defects = [
-    { type: 'Bruising', photo: 'assets/img/defect1.jpg', reason: 'Handling damage' },
-    { type: 'Discoloration', photo: 'assets/img/defect2.jpg', reason: 'Storage heat' }
+    { type: 'Bruising', photo: 'assets/images/no-image.svg', reason: 'Handling damage' },
+    { type: 'Discoloration', photo: 'assets/images/no-image.svg', reason: 'Storage heat' }
   ];
 
   complianceChecklist = [

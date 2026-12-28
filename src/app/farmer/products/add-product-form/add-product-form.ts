@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, Output, OnInit } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { API_URL, productImage } from '../../../shared/backend';
 
 @Component({
   selector: 'app-add-product-form',
@@ -51,17 +52,22 @@ export class AddProductFormComponent implements OnInit {
     this.fetchProductOptions();
 
     if (this.isEdit && this.productData) {
-      this.product = { ...this.productData };
+      this.product = {
+        ...this.productData,
+        // Date inputs only accept yyyy-MM-dd
+        harvestStart: this.productData.harvestStart?.slice(0, 10) ?? '',
+        harvestEnd: this.productData.harvestEnd?.slice(0, 10) ?? ''
+      };
 
       // If image already exists, use it as preview
       if (this.product.images && this.product.images.length > 0) {
-        this.imagePreviewUrl = this.product.images[0];
+        this.imagePreviewUrl = productImage(this.product);
       }
     }
   }
 
   fetchProductOptions() {
-    this.http.get<any>('/api/product-options').subscribe({
+    this.http.get<any>(`${API_URL}/product-options`).subscribe({
       next: (res) => {
         this.categories = res.categories || [];
         this.units = res.units || [];
@@ -113,12 +119,9 @@ export class AddProductFormComponent implements OnInit {
       formData.append('image', this.productImage);
     }
 
-    const farmerId = localStorage.getItem('userId') || '664b0b3b6c5ae12e18c55fc9';
-    formData.append('farmerId', farmerId);
-
     const endpoint = this.isEdit
-      ? `/api/products/${this.product._id}`
-      : '/api/products';
+      ? `${API_URL}/products/${this.product._id}`
+      : `${API_URL}/products`;
 
     const request = this.isEdit
       ? this.http.put(endpoint, formData)

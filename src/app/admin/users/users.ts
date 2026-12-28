@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { HttpClient } from '@angular/common/http';
+import { API_URL } from '../../shared/backend';
 import {
   faUsers, faUser, faEnvelope, faIdBadge, faUserShield,
   faCalendarAlt, faTools, faEye, faBan, faCheck, faDownload, faIdCard, faTrash
@@ -61,9 +62,8 @@ export class Users implements OnInit {
   }
 
   loadUsers() {
-    this.http.get<User[]>('http://localhost:5000/api/users').subscribe({
+    this.http.get<User[]>(`${API_URL}/users`).subscribe({
       next: (data) => {
-        console.log('📦 Users fetched:', data);
         this.users = data;
         this.filterUsers();
       },
@@ -111,7 +111,7 @@ export class Users implements OnInit {
 
   deleteUser(user: User): void {
     if (confirm(`Are you sure you want to delete ${user.username}?`)) {
-      this.http.delete(`http://localhost:5000/api/users/${user._id}`).subscribe({
+      this.http.delete(`${API_URL}/users/${user._id}`).subscribe({
         next: () => {
           this.users = this.users.filter(u => u._id !== user._id);
           this.filterUsers(); // Update view

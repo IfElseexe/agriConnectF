@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { testProviders } from '../../testing/test-providers';
 
 import { AdminSidebar,  } from './sidebar';
 
@@ -8,7 +9,8 @@ describe('AdminSidebar', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AdminSidebar]
+      imports: [AdminSidebar],
+      providers: testProviders
     })
     .compileComponents();
 

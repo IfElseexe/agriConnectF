@@ -1,18 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { testProviders } from '../../../testing/test-providers';
 
-import { UserProfileModal } from './user-profile-modal';
+import { UserProfileModalComponent } from './user-profile-modal';
 
-describe('UserProfileModal', () => {
-  let component: UserProfileModal;
-  let fixture: ComponentFixture<UserProfileModal>;
+describe('UserProfileModalComponent', () => {
+  let component: UserProfileModalComponent;
+  let fixture: ComponentFixture<UserProfileModalComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [UserProfileModal]
+      imports: [UserProfileModalComponent],
+      providers: testProviders
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(UserProfileModal);
+    fixture = TestBed.createComponent(UserProfileModalComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

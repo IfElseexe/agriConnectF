@@ -4,7 +4,7 @@ import { faPlus, faPen, faTrash, faBox, faSeedling, faWarehouse, faExclamationTr
 import { CommonModule } from '@angular/common';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { AddProductFormComponent } from './add-product-form/add-product-form';
-import { AuthService } from '../../auth/auth'; // adjust path as needed
+import { API_URL, productImage } from '../../shared/backend';
 
 @Component({
   selector: 'app-products',
@@ -25,6 +25,8 @@ export class Products implements OnInit {
   faTh = faTh;
   faList = faList;
 
+  productImage = productImage;
+
   // UI control
   showCardView = true;
   showForm = false;
@@ -34,17 +36,17 @@ export class Products implements OnInit {
   // Data
   products: any[] = [];
 
-  constructor(private http: HttpClient, private authService: AuthService) {}
+  constructor(private http: HttpClient) {}
 
   ngOnInit() {
     this.fetchProducts();
   }
 
   fetchProducts() {
-    this.http.get<any[]>('/api/products').subscribe((res) => {
-      this.products = res.filter(p => !p.isDeleted);
+    this.http.get<any[]>(`${API_URL}/products/mine`).subscribe({
+      next: (res) => (this.products = res),
+      error: (err) => console.error('Failed to fetch products', err)
     });
-    
   }
 
   toggleView(view: 'card' | 'list') {
@@ -70,13 +72,7 @@ export class Products implements OnInit {
 
  deleteProduct(productId: string) {
   if (confirm('Are you sure you want to delete this product?')) {
-    const headers = {
-      headers: {
-        Authorization: `Bearer ${this.authService.getToken()}`
-      }
-    };
-
-    this.http.delete(`/api/products/${productId}`, headers).subscribe(() => {
+    this.http.delete(`${API_URL}/products/${productId}`).subscribe(() => {
       this.products = this.products.filter(p => p._id !== productId);
       alert('Product deleted!');
     }, (error) => {
@@ -85,8 +81,6 @@ export class Products implements OnInit {
     });
   }
 }
-
-
 
   get totalProducts() {
     return this.products.length;

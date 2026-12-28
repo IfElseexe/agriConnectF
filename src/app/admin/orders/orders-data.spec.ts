@@ -1,13 +1,14 @@
 import { TestBed } from '@angular/core/testing';
+import { testProviders } from '../../testing/test-providers';
 
-import { OrdersData } from './orders-data';
+import { OrderDataService } from './orders-data';
 
-describe('OrdersData', () => {
-  let service: OrdersData;
+describe('OrderDataService', () => {
+  let service: OrderDataService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(OrdersData);
+    TestBed.configureTestingModule({ providers: testProviders });
+    service = TestBed.inject(OrderDataService);
   });
 
   it('should be created', () => {

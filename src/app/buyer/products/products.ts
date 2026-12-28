@@ -1,59 +1,37 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { RouterModule, Router } from '@angular/router';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
-import { FontAwesomeModule, FaIconLibrary } from '@fortawesome/angular-fontawesome';
-import { faMicrophone, faCertificate, faVideo, faVrCardboard, faTimes } from '@fortawesome/free-solid-svg-icons';
+import { Router } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
+import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
+import { faPaperPlane, faTimes } from '@fortawesome/free-solid-svg-icons';
+import { API_URL, productImage } from '../../shared/backend';
+import { ChatService } from '../../shared/chat/chat.service';
 
 @Component({
   selector: 'app-products',
   standalone: true,
-  imports: [CommonModule, FormsModule, FontAwesomeModule, HttpClientModule, RouterModule],
+  imports: [CommonModule, FontAwesomeModule],
   templateUrl: './products.html',
   styleUrls: ['./products.scss']
 })
 export class Products implements OnInit {
+  faTimes = faTimes;
+  faPaperPlane = faPaperPlane;
+  productImage = productImage;
+
   products: any[] = [];
   selectedProduct: any = null;
 
-  conversations: any[] = []; // holds conversations (used for chatTarget)
-  selectedConv: any = null; // currently selected conversation
-
-  constructor(private http: HttpClient, private iconLib: FaIconLibrary, private router: Router) {
-    this.iconLib.addIcons(faMicrophone, faCertificate, faVideo, faVrCardboard, faTimes);
-  }
+  constructor(private http: HttpClient, private chat: ChatService, private router: Router) {}
 
   ngOnInit(): void {
     this.loadApprovedProducts();
-
-    const target = localStorage.getItem('chatTarget');
-    if (target) {
-      const parsed = JSON.parse(target);
-      const existing = this.conversations.find(c => c.id === parsed.id);
-      if (existing) {
-        this.selectedConv = existing;
-      } else {
-        this.selectedConv = {
-          id: parsed.id,
-          name: parsed.name,
-          avatar: parsed.avatar,
-          messages: []
-        };
-        this.conversations.push(this.selectedConv);
-      }
-    }
   }
 
   loadApprovedProducts(): void {
-    this.http.get<any[]>('http://localhost:5000/api/products/approved').subscribe({
-      next: (res) => {
-        this.products = res || [];
-      },
-      error: (err) => {
-        console.error('Failed to fetch approved products', err);
-        this.products = [];
-      }
+    this.http.get<any[]>(`${API_URL}/products/approved`).subscribe({
+      next: (res) => (this.products = res),
+      error: (err) => console.error('Failed to fetch approved products', err)
     });
   }
 
@@ -66,11 +44,12 @@ export class Products implements OnInit {
   }
 
   startChat(product: any): void {
-    localStorage.setItem('chatTarget', JSON.stringify({
-      name: product.farmerName,
-      avatar: product.farmerAvatar || 'https://via.placeholder.com/40',
-      id: product.farmerId
-    }));
-    this.router.navigate(['/buyer/messages']);
+    this.chat.openChat(product.farmerId._id).subscribe({
+      next: (chat) => this.router.navigate(['/buyer/messages'], { queryParams: { chat: chat._id } }),
+      error: (err) => {
+        console.error('Failed to open chat', err);
+        alert('Could not open the chat. Please try again.');
+      }
+    });
   }
 }

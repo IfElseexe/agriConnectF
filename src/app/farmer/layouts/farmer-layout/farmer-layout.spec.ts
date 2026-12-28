@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { testProviders } from '../../../testing/test-providers';
 
 import { FarmerLayout } from './farmer-layout';
 
@@ -8,7 +9,8 @@ describe('FarmerLayout', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [FarmerLayout]
+      imports: [FarmerLayout],
+      providers: testProviders
     })
     .compileComponents();
 

@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { testProviders } from '../../../testing/test-providers';
 
 import { BuyerLayout } from './buyer-layout';
 
@@ -8,7 +9,8 @@ describe('BuyerLayout', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [BuyerLayout]
+      imports: [BuyerLayout],
+      providers: testProviders
     })
     .compileComponents();
 

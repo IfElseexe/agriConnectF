@@ -6,12 +6,9 @@ import {
   faBox, faUser, faCheck, faTrash, faEye, faSearch,
   faFilter, faFlag, faTags, faCalendarAlt
 } from '@fortawesome/free-solid-svg-icons';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
-import { catchError } from 'rxjs/operators';
-import { of } from 'rxjs';
 import { Product, ProductDataService } from './product-data';
 import { ProductViewModalComponent } from './product-view-modal.component';
-import { AuthService } from '../../auth/auth'; // adjust path as needed
+import { productImage } from '../../shared/backend';
 @Component({
   selector: 'app-products',
   standalone: true,
@@ -21,7 +18,6 @@ import { AuthService } from '../../auth/auth'; // adjust path as needed
     CommonModule,
     FormsModule,
     FontAwesomeModule,
-    HttpClientModule,
     ProductViewModalComponent
   ]
 })
@@ -47,75 +43,54 @@ export class Products implements OnInit {
   faCalendarAlt = faCalendarAlt;
   faUser = faUser;
 
-  constructor(private http: HttpClient, private authService: AuthService) {}
+  productImage = productImage;
+
+  constructor(private data: ProductDataService) {}
 
   ngOnInit(): void {
-    this.fetchProducts();
-    this.fetchCategories();
-  }
-
-  fetchProducts(): void {
-    this.http.get<Product[]>('/api/products')
-      .pipe(catchError(() => of([])))
-      .subscribe(data => {
-        this.products = data;
-        this.filtered = [...data];
-      });
-  }
-
-  fetchCategories(): void {
-    this.http.get<string[]>('/api/product-options/categories')
-      .pipe(catchError(() => of([])))
-      .subscribe(data => {
-        this.categories = data;
-      });
+    this.data.getAllProducts().subscribe({
+      next: products => {
+        this.products = products;
+        this.filterProducts();
+      },
+      error: err => console.error('Failed to fetch products', err)
+    });
+    this.data.getCategories().subscribe({
+      next: categories => (this.categories = categories),
+      error: err => console.error('Failed to fetch categories', err)
+    });
   }
 
   filterProducts(): void {
+    const query = this.searchQuery.toLowerCase();
     this.filtered = this.products.filter(p => {
       const catMatch = this.selectedCategory === 'All' || p.category === this.selectedCategory;
       const statusMatch = this.selectedStatus === 'All' || p.status === this.selectedStatus;
       const queryMatch =
-        !this.searchQuery ||
-        p.name?.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
-        p.farmerName?.toLowerCase().includes(this.searchQuery.toLowerCase());
-
+        !query ||
+        p.name.toLowerCase().includes(query) ||
+        !!p.farmerId?.username.toLowerCase().includes(query);
       return catMatch && statusMatch && queryMatch;
     });
   }
 
-approve(product: Product): void {
-  const headers = {
-    headers: {
-      Authorization: `Bearer ${this.authService.getToken()}`
-    }
-  };
-
-  this.http.patch(`/api/products/${product._id}/approve`, {}, headers)
-    .subscribe(() => {
-      product.status = 'Approved'; // Make sure status matches backend: capitalized 'Approved'
-      this.filterProducts();
-    }, (error) => {
-      console.error('Approval failed:', error);
-      alert('You are not authorized or token is invalid.');
-    });
-}
-
-
-  flag(product: Product): void {
-    this.http.patch(`/api/products/${product._id}/flag`, {})
-      .subscribe(() => {
-        product.status = 'Flagged';
-        this.filterProducts();
-      });
+  approve(product: Product): void {
+    this.setStatus(product, 'approved');
   }
 
-  delete(productId: string): void {
-    this.http.delete(`/api/products/${productId}`)
-      .subscribe(() => {
-        this.products = this.products.filter(p => p._id !== productId);
+  flag(product: Product): void {
+    this.setStatus(product, 'flagged');
+  }
+
+  delete(product: Product): void {
+    if (!confirm(`Delete ${product.name}? This cannot be undone.`)) return;
+    this.data.deleteProduct(product._id).subscribe({
+      next: () => {
+        this.products = this.products.filter(p => p !== product);
         this.filterProducts();
-      });
+      },
+      error: err => this.fail(err, 'Could not delete the product.')
+    });
   }
 
   view(product: Product): void {
@@ -124,5 +99,20 @@ approve(product: Product): void {
 
   closeModal(): void {
     this.viewingProduct = null;
+  }
+
+  private setStatus(product: Product, status: 'approved' | 'flagged'): void {
+    this.data.setStatus(product._id, status).subscribe({
+      next: () => {
+        product.status = status;
+        this.filterProducts();
+      },
+      error: err => this.fail(err, 'Could not update the product.')
+    });
+  }
+
+  private fail(err: unknown, message: string): void {
+    console.error(message, err);
+    alert(message);
   }
 }

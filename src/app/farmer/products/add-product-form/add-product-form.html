@@ -26,7 +26,7 @@
 
     <!-- Price per Unit -->
     <label>Price per Unit (₦)</label>
-    <input type="number" [(ngModel)]="product.pricePerUnit" name="pricePerUnit" placeholder="e.g. 2500" />
+    <input type="number" [(ngModel)]="product.price" name="price" placeholder="e.g. 2500" />
 
     <!-- Location (State in Nigeria) -->
     <label>Location</label>
@@ -59,14 +59,13 @@
 
     <!-- Certifications -->
     <label>Certifications</label>
-    <select [(ngModel)]="product.certifications" name="certifications">
-      <option value="" disabled>Select certification</option>
+    <select [(ngModel)]="product.certifications" name="certifications" multiple>
       <option *ngFor="let cert of certifications" [value]="cert">{{ cert }}</option>
     </select>
 
     <!-- Product Image -->
     <label>Product Image</label>
-    <input type="file" (change)="onFileChange($event)" />
+    <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" (change)="onFileChange($event)" />
     <img *ngIf="imagePreviewUrl" [src]="imagePreviewUrl" alt="Image Preview" class="image-preview" />
 
     <!-- Submit Button -->
