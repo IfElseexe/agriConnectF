@@ -1,52 +1,58 @@
 import { Routes } from '@angular/router';
-import { SignIn } from './sign-in/sign-in';
-import { SignUp } from './sign-up/sign-up';
-import { AuthGuard } from './auth/role-guard'; // ✅ Import Auth Guard
+import { only, visitorsOnly } from './core/guards';
+
+const shell = () => import('./layout/shell').then((m) => m.Shell);
+
+/** Pages every role has, each showing that person's own data. */
+const shared: Routes = [
+  { path: 'orders', title: 'Orders | AgriConnect', loadComponent: () => import('./pages/shared/orders').then((m) => m.Orders) },
+  { path: 'messages', title: 'Messages | AgriConnect', loadComponent: () => import('./pages/shared/messages').then((m) => m.Messages) },
+  { path: 'account', title: 'Account | AgriConnect', loadComponent: () => import('./pages/shared/account').then((m) => m.Account) },
+];
 
 export const routes: Routes = [
-  // Redirect to login as default
-  { path: '', redirectTo: '/sign-in', pathMatch: 'full' },
-
-  // Auth routes
-  { path: 'sign-in', component: SignIn },
-  { path: 'sign-up', component: SignUp },
-
-  // Farmer dashboard (protected)
-  {
-    path: 'farmer',
-    loadChildren: () =>
-      import('./farmer/farmer-module').then(m => m.FarmerModule),
-    canActivate: [AuthGuard],
-    data: { role: 'farmer' }
-  },
-
-  // Buyer dashboard (protected)
+  { path: '', pathMatch: 'full', title: 'AgriConnect: fresh from Nigerian farms', loadComponent: () => import('./pages/home').then((m) => m.Home) },
+  { path: 'sign-in', title: 'Sign in | AgriConnect', canActivate: [visitorsOnly], loadComponent: () => import('./pages/auth/sign-in').then((m) => m.SignIn) },
+  { path: 'sign-up', title: 'Create an account | AgriConnect', canActivate: [visitorsOnly], loadComponent: () => import('./pages/auth/sign-up').then((m) => m.SignUp) },
   {
     path: 'buyer',
-    loadChildren: () =>
-      import('./buyer/buyer-module').then(m => m.BuyerModule),
-    canActivate: [AuthGuard],
-    data: { role: 'buyer' }
+    loadComponent: shell,
+    canActivate: [only('buyer')],
+    children: [
+      { path: '', title: 'Home | AgriConnect', loadComponent: () => import('./pages/buyer/dashboard').then((m) => m.BuyerDashboard) },
+      { path: 'market', title: 'Market | AgriConnect', loadComponent: () => import('./pages/buyer/market').then((m) => m.Market) },
+      { path: 'market/:id', title: 'Product | AgriConnect', loadComponent: () => import('./pages/buyer/product').then((m) => m.ProductPage) },
+      { path: 'cart', title: 'Cart | AgriConnect', loadComponent: () => import('./pages/buyer/cart').then((m) => m.CartPage) },
+      ...shared,
+      { path: '**', redirectTo: '' },
+    ],
   },
-
-  // Admin dashboard (protected)
+  {
+    path: 'farmer',
+    loadComponent: shell,
+    canActivate: [only('farmer')],
+    children: [
+      { path: '', title: 'Home | AgriConnect', loadComponent: () => import('./pages/farmer/dashboard').then((m) => m.FarmerDashboard) },
+      { path: 'products', title: 'My products | AgriConnect', loadComponent: () => import('./pages/farmer/products').then((m) => m.MyProducts) },
+      { path: 'products/new', title: 'New product | AgriConnect', loadComponent: () => import('./pages/farmer/product-form').then((m) => m.ProductForm) },
+      { path: 'products/:id', title: 'Edit product | AgriConnect', loadComponent: () => import('./pages/farmer/product-form').then((m) => m.ProductForm) },
+      { path: 'prices', title: 'Market prices | AgriConnect', loadComponent: () => import('./pages/farmer/prices').then((m) => m.Prices) },
+      ...shared,
+      { path: '**', redirectTo: '' },
+    ],
+  },
   {
     path: 'admin',
-    loadChildren: () =>
-      import('./admin/admin-module').then(m => m.AdminModule),
-    canActivate: [AuthGuard],
-    data: { role: 'admin' }
+    loadComponent: shell,
+    canActivate: [only('admin')],
+    children: [
+      { path: '', title: 'Overview | AgriConnect', loadComponent: () => import('./pages/admin/dashboard').then((m) => m.AdminDashboard) },
+      { path: 'products', title: 'Products | AgriConnect', loadComponent: () => import('./pages/admin/products').then((m) => m.AdminProducts) },
+      { path: 'users', title: 'Users | AgriConnect', loadComponent: () => import('./pages/admin/users').then((m) => m.Users) },
+      { path: 'announcements', title: 'Announcements | AgriConnect', loadComponent: () => import('./pages/admin/announcements').then((m) => m.AdminAnnouncements) },
+      ...shared,
+      { path: '**', redirectTo: '' },
+    ],
   },
-
-  // Optional: Unauthorized route
-  {
-    path: 'unauthorized',
-    loadComponent: () =>
-      import('./shared/unauthorized/unauthorized').then(
-        m => m.UnauthorizedComponent
-      )
-  },
-
-  // Fallback route
-  { path: '**', redirectTo: '/sign-in' }
+  { path: '**', redirectTo: '' },
 ];

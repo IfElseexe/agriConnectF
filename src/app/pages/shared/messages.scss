@@ -1,0 +1,32 @@
+.chat { display: grid; grid-template-columns: 290px minmax(0, 1fr); padding: 0; overflow: hidden; height: calc(100dvh - 11rem); min-height: 420px; }
+nav { overflow-y: auto; border-right: 1px solid var(--line); padding: 0.5rem; }
+nav button {
+  display: flex; align-items: center; gap: 0.75rem; width: 100%; padding: 0.7rem; border: 0; border-radius: 10px; background: none; text-align: left;
+  &:hover { background: var(--sunk); }
+  &.on { background: var(--leaf-soft); }
+  i { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 50%; background: var(--leaf); color: var(--on-leaf); font-style: normal; font-weight: 700; }
+  span { flex: 1; min-width: 0; display: grid; }
+  small { color: var(--muted); }
+  strong, small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  b { padding: 0 0.45rem; border-radius: 99px; background: var(--tomato); color: var(--surface); font-size: 0.8rem; line-height: 1.4rem; }
+}
+section { display: flex; flex-direction: column; min-width: 0; min-height: 0; app-empty { margin: auto; } }
+header { display: flex; align-items: center; gap: 0.5rem; padding: 0.8rem 1.25rem; border-bottom: 1px solid var(--line); }
+.back { display: none; }
+.log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 0.5rem; padding: 1.25rem; background: var(--bg); }
+.log p {
+  align-self: flex-start; max-width: min(80%, 520px); padding: 0.55rem 0.9rem; border-radius: 14px 14px 14px 4px;
+  background: var(--surface); border: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere;
+  small { float: right; margin: 0.35rem 0 0 0.75rem; font-size: 0.75rem; opacity: 0.75; }
+  &.mine { align-self: flex-end; border-radius: 14px 14px 4px 14px; background: var(--leaf); border-color: transparent; color: var(--on-leaf); }
+  &.hint { align-self: center; margin: auto; background: none; border: 0; color: var(--muted); }
+}
+.day { align-self: center; color: var(--muted); margin-block: 0.5rem; }
+form { display: flex; gap: 0.6rem; padding: 0.8rem; border-top: 1px solid var(--line); textarea { flex: 1; resize: none; field-sizing: content; max-height: 140px; } }
+
+@media (max-width: 760px) {
+  .chat { grid-template-columns: minmax(0, 1fr); height: calc(100dvh - 10rem); }
+  nav { border: 0; }
+  section { display: none; }
+  :host(.reading) { nav { display: none; } section { display: flex; } .back { display: inline-grid; } }
+}

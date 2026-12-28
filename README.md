@@ -1,59 +1,40 @@
-# AgriConnect
+# AgriConnect web app
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.0.1.
+Farmers list their harvest, an admin approves it, and buyers find it, ask questions, order and pay on delivery. This is the website, built with Angular 20. It needs the [AgriConnect API](https://github.com/IfElseexe/agriConnect).
 
-## Development server
+| Farmer | Buyer | Admin |
+| --- | --- | --- |
+| List products with a photo, price and stock | Search the market by crop, category or state | Approve, reject or take down products |
+| Accept, ship or decline orders | Order from several farmers in one checkout | See all orders and settle problems |
+| Compare market prices, see earnings | Confirm delivery or report a problem | Suspend or remove users, post announcements |
 
-To start a local development server, run:
+Everyone gets messages, account settings, light and dark colours, and a phone layout.
 
-```bash
-ng serve
-```
+## Run it on your computer
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+You need Node 22.12 or newer.
 
-## Code scaffolding
+1. Start the API on port 5000 (see its README).
+2. In this folder run `npm install`, then `npm start`.
+3. Open http://localhost:4200.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+`npm start` passes `/api` on to `localhost:5000`, set in `proxy.conf.json`.
 
-```bash
-ng generate component component-name
-```
+## Test and build
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+- `npm test` opens Chrome and re-runs the tests as you edit. Use `npm test -- --watch=false --browsers=ChromeHeadless` for a single run.
+- `npm run build` writes the site to `dist/agriConnect/browser`.
 
-```bash
-ng generate --help
-```
+## Deploy
 
-## Building
+The site is hosted on Vercel, which builds every push to `main` using `vercel.json`. The address of the API is in `src/environments/environment.ts`. Change it there if the API moves.
 
-To build the project run:
+To create an admin, see the API's README. Admins can't sign up through the website.
 
-```bash
-ng build
-```
+## Where things are
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- `src/app/core`: session, API calls, cart, inbox and route guards
+- `src/app/ui`: shared pieces such as cards, badges, dialogs and the chart
+- `src/app/layout`: the sidebar and phone menu
+- `src/app/pages`: one folder for each side, plus `shared` for orders, messages and account
+- `src/styles.scss`: colours, type and common styles

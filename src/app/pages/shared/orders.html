@@ -1,0 +1,88 @@
+<div class="page">
+  <div class="page-head"><h1>Orders</h1></div>
+
+  @if (orders.data(); as list) {
+    @if (list.length) {
+      <div class="chips">
+        @for (f of filters(); track f.key) {
+          <button class="chip" [class.on]="filter() === f.key" [attr.aria-pressed]="filter() === f.key" (click)="filter.set(f.key)">{{ f.label }} {{ f.count }}</button>
+        }
+      </div>
+
+      <div class="stack">
+        @for (order of shown(); track order.id) {
+          <article class="card">
+            <div class="row between">
+              <div>
+                <h2>Order #{{ order.number }}</h2>
+                <p class="muted">
+                  {{ order.createdAt | date: 'd MMM y, HH:mm' }}.
+                  @if (role !== 'buyer') { <span>Buyer: {{ order.buyerName }}.</span> }
+                  @if (role !== 'farmer') { <span>Farmer: {{ order.farmerName }}.</span> }
+                </p>
+              </div>
+              <app-badge [status]="order.status" />
+            </div>
+
+            @if (order.status !== 'cancelled') {
+              <ol class="path" aria-label="Progress">
+                @for (step of path(order); track step.status) {
+                  <li [class.done]="step.at"><strong>{{ step.label }}</strong><small>{{ step.at | date: 'd MMM' }}</small></li>
+                }
+              </ol>
+            }
+
+            <div class="body">
+              <ul class="items">
+                @for (item of order.items; track $index) {
+                  <li>
+                    <img class="thumb" [src]="item.imageId | photo" alt="" loading="lazy" />
+                    <span>{{ item.name }}<br /><small class="muted">{{ item.quantity }} {{ item.unit }} at {{ item.price | naira }}</small></span>
+                    <strong class="num">{{ item.quantity * item.price | naira }}</strong>
+                  </li>
+                }
+                <li class="total"><span>Total, paid on delivery</span><strong class="num">{{ order.total | naira }}</strong></li>
+              </ul>
+              <div>
+                <h3>Deliver to</h3>
+                <p>{{ order.address }}<br />{{ order.state }}<br />{{ order.phone }}</p>
+                @if (order.note) { <p class="muted">"{{ order.note }}"</p> }
+              </div>
+            </div>
+
+            @if (order.dispute; as dispute) {
+              <div class="notice" [class.bad]="!dispute.resolvedAt" [class.info]="dispute.resolvedAt">
+                <app-icon [name]="dispute.resolvedAt ? 'check' : 'alert'" />
+                <div>
+                  <strong>{{ dispute.resolvedAt ? 'Problem resolved' : 'Problem reported, being looked at' }}</strong>
+                  <p>{{ dispute.reason }}</p>
+                  @if (dispute.resolution) { <p><strong>Decision:</strong> {{ dispute.resolution }}</p> }
+                </div>
+              </div>
+            }
+
+            <div class="row">
+              @for (step of steps(order); track step.to) {
+                <button class="btn small" [class.quiet]="step.to === 'cancelled'" [disabled]="busy() === order.id" (click)="move(order, step)">{{ step.label }}</button>
+              }
+              @if (role === 'admin' && order.dispute && !order.dispute.resolvedAt) {
+                <button class="btn small" [disabled]="busy() === order.id" (click)="resolve(order)">Resolve problem</button>
+              }
+              @if (role !== 'buyer') { <button class="btn quiet small" (click)="chat(order.buyerId)"><app-icon name="chat" />Message buyer</button> }
+              @if (role !== 'farmer') { <button class="btn quiet small" (click)="chat(order.farmerId)"><app-icon name="chat" />Message farmer</button> }
+              @if (canReport(order)) { <button class="btn quiet small" [disabled]="busy() === order.id" (click)="report(order)">Report a problem</button> }
+            </div>
+          </article>
+        } @empty {
+          <app-empty icon="receipt" title="None right now" text="There are no orders in this list." />
+        }
+      </div>
+    } @else if (role === 'buyer') {
+      <app-empty icon="receipt" title="No orders yet" text="Your orders and their progress show here."><a class="btn" routerLink="/buyer/market">Browse the market</a></app-empty>
+    } @else {
+      <app-empty icon="receipt" title="No orders yet" text="Orders show here as soon as a buyer checks out." />
+    }
+  } @else {
+    <app-loading [error]="orders.error()" (retry)="orders.load()" />
+  }
+</div>
